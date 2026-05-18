@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}PneumoDetect — AI Pneumonia Detection{% endblock %}
+{% block content %}
+
+<div class="hero-page">
+  <div class="hero-bg">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="hero-blob blob-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      AI-Powered Medical Diagnostics
+    </div>
+    <h1 class="hero-title">
+      Detect Pneumonia<br/>
+      <span class="gradient-text">Early. Accurately.</span>
+    </h1>
+    <p class="hero-subtitle">
+      Advanced machine learning to analyse chest X-rays and clinical data,
+      giving you fast, reliable pneumonia detection results.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn-primary btn-lg">Get Started Free</a>
+      <a href="{{ url_for('login') }}" class="btn-outline btn-lg">Sign In</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-value">98.6%</div>
+        <div class="stat-label">Model Accuracy</div>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <div class="stat-value">2</div>
+        <div class="stat-label">Detection Methods</div>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <div class="stat-value">&lt;2s</div>
+        <div class="stat-label">Result Time</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="xray-card">
+      <div class="xray-header">
+        <div class="xray-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="xray-title">Analysis Result</span>
+      </div>
+      <div class="xray-body">
+        <div class="xray-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <path d="M9 12h6M12 9v6"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div class="xray-result normal">Normal</div>
+        <div class="confidence-bar">
+          <div class="confidence-fill" style="width:94%"></div>
+        </div>
+        <div class="confidence-label">94% Confidence</div>
+        <div class="xray-meta">
+          <span>✓ No pneumonia detected</span>
+          <span>Chest X-Ray Analysis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="features-section">
+  <div class="container">
+    <h2 class="section-title">Two ways to detect pneumonia</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon blue">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <h3>Clinical Data</h3>
+        <p>Upload a CSV file or fill in the patient's clinical symptoms — cough, fever, oxygen levels and more — for instant prediction.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon indigo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <h3>Chest X-Ray</h3>
+        <p>Upload a chest X-ray image and our computer vision model will analyse it for signs of pneumonia.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon teal">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <h3>Detailed Results</h3>
+        <p>Get confidence scores, probability breakdowns, and a full history of all your previous detections.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

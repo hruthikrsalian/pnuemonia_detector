@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}X-Ray Detection — PneumoDetect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>X-Ray Image Detection</h1>
+    <p class="page-sub">Upload a chest X-ray and let the AI analyse it for pneumonia.</p>
+  </div>
+  <a href="{{ url_for('detect') }}" class="btn-outline">← Back</div>
+</div>
+
+<div class="two-col">
+  <div class="section-card">
+    <h2 class="card-title">Upload Chest X-Ray</h2>
+    <p class="card-sub">For best results, use a PA (posteroanterior) or AP view chest X-ray image.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" name="xray_image" id="xray-file" accept=".png,.jpg,.jpeg,.bmp,.tiff" required/>
+        <div class="upload-placeholder" id="upload-placeholder">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <p><strong>Click to upload</strong> or drag and drop</p>
+          <p class="upload-hint">PNG, JPG, JPEG, BMP, TIFF</p>
+        </div>
+        <img id="image-preview" class="image-preview" style="display:none" alt="Preview"/>
+      </div>
+
+      <button type="submit" class="btn-primary btn-lg btn-indigo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analyse X-Ray
+      </button>
+    </form>
+  </div>
+
+  <div class="info-panel">
+    <div class="info-card">
+      <h3>📋 How it works</h3>
+      <ol class="info-steps">
+        <li>Upload your chest X-ray image</li>
+        <li>The image is preprocessed and normalised</li>
+        <li>Our ML model analyses lung patterns</li>
+        <li>Results with confidence score are returned</li>
+      </ol>
+    </div>
+    <div class="info-card warn">
+      <h3>⚠️ Important Notice</h3>
+      <p>This tool is for educational and screening purposes only. Always consult a qualified medical professional for diagnosis and treatment decisions.</p>
+    </div>
+    <div class="info-card tip">
+      <h3>💡 Tips for accuracy</h3>
+      <ul>
+        <li>Use clear, high-resolution images</li>
+        <li>Ensure the full chest is visible</li>
+        <li>PA view preferred over lateral</li>
+        <li>Avoid heavily compressed images</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

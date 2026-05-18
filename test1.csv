@@ -1,0 +1,9 @@
+Gender,Age,Cough,Fever,Shortness_of_breath,Chest_pain,Fatigue,Confusion,Oxygen_saturation,Crackles,Xray,WBC_count,Sputum_color,Temperature
+M,45,Bloody,High,Severe,Severe,Moderate,Yes,88,Yes,Consolidation,15.2,Yellow,39.8
+F,28,Dry,None,None,None,Mild,No,99,No,Normal,7.2,Clear,37.0
+M,62,Dry,High,Severe,Mild,Severe,Yes,91,Yes,Infiltrates,14.1,Green,39.2
+F,34,None,None,None,None,None,No,98,No,Normal,6.8,Clear,36.8
+M,38,Bloody,High,Mild,Mild,Moderate,No,92,Yes,Consolidation,13.5,Yellow,38.9
+F,50,Dry,None,None,None,Mild,No,96,No,Normal,7.9,Clear,37.1
+M,71,Dry,High,Severe,Severe,Severe,Yes,87,Yes,Effusion,16.0,Green,40.1
+F,22,None,None,None,None,None,No,99,No,Normal,7.5,Clear,36.6

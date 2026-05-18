@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — PneumoDetect{% endblock %}
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.dash-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.dash-stat {
+  background: white; border: 1px solid var(--slate-200); border-radius: var(--radius-lg);
+  padding: 20px; display: flex; align-items: center; gap: 14px;
+  animation: fadeUp .4s ease both;
+}
+.dash-stat:nth-child(2){ animation-delay:.05s; } .dash-stat:nth-child(3){ animation-delay:.10s; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+.ds-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ds-icon.blue   { background: #eff6ff; color: #3b82f6; }
+.ds-icon.red    { background: #fff1f2; color: #ef4444; }
+.ds-icon.green  { background: #f0fdf4; color: #22c55e; }
+.ds-val { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--slate-900); line-height: 1; }
+.ds-label { font-size: 12px; color: var(--slate-400); margin-top: 3px; font-weight: 600; }
+
+.dash-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.dash-chart-card {
+  background: white; border: 1px solid var(--slate-200); border-radius: var(--radius-lg);
+  padding: 20px; animation: fadeUp .5s .15s ease both;
+}
+.dash-chart-card h3 { font-size: 14px; font-weight: 700; color: var(--slate-800); margin-bottom: 4px; }
+.dash-chart-card p  { font-size: 12px; color: var(--slate-400); margin-bottom: 14px; }
+.analytics-cta {
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, #eff6ff, #eef2ff);
+  border: 1px solid #bfdbfe; border-radius: var(--radius-lg);
+  padding: 16px 20px; margin-bottom: 24px; animation: fadeUp .4s .2s ease both;
+}
+.analytics-cta p { font-size: 14px; color: var(--blue-700); font-weight: 500; }
+.analytics-cta a { font-size: 13px; font-weight: 700; color: var(--blue-600); white-space: nowrap; }
+@media(max-width:768px){ .dash-stats{ grid-template-columns:1fr 1fr; } .dash-charts{ grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Hello, {{ session.user_name.split()[0] }} 👋</h1>
+    <p class="page-sub">Run a new pneumonia detection or review past results.</p>
+  </div>
+  <a href="{{ url_for('detect') }}" class="btn-primary">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Detection
+  </a>
+</div>
+
+<!-- Stats strip -->
+{% set total = history|length %}
+{% set pneumonia_count = history|selectattr('result','equalto','Pneumonia')|list|length %}
+{% set normal_count = total - pneumonia_count %}
+<div class="dash-stats">
+  <div class="dash-stat">
+    <div class="ds-icon blue">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div>
+      <div class="ds-val">{{ total }}</div>
+      <div class="ds-label">Total Detections</div>
+    </div>
+  </div>
+  <div class="dash-stat">
+    <div class="ds-icon red">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div>
+      <div class="ds-val" style="color:var(--red-600)">{{ pneumonia_count }}</div>
+      <div class="ds-label">Pneumonia Detected</div>
+    </div>
+  </div>
+  <div class="dash-stat">
+    <div class="ds-icon green">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <div>
+      <div class="ds-val" style="color:var(--green-600)">{{ normal_count }}</div>
+      <div class="ds-label">Normal Results</div>
+    </div>
+  </div>
+</div>
+
+<!-- Mini charts -->
+{% if total > 0 %}
+<div class="dash-charts">
+  <div class="dash-chart-card">
+    <h3>Result Breakdown</h3>
+    <p>Your detections at a glance</p>
+    <canvas id="donutChart" style="max-height:180px"></canvas>
+  </div>
+  <div class="dash-chart-card">
+    <h3>Confidence Distribution</h3>
+    <p>Confidence scores across recent results</p>
+    <canvas id="confChart" style="max-height:180px"></canvas>
+  </div>
+</div>
+{% endif %}
+
+<!-- Analytics CTA -->
+<div class="analytics-cta">
+  <p>📊 View full model training graphs, ROC curves, and feature importance on the Analytics page</p>
+  <a href="{{ url_for('analytics') }}">View Analytics →</a>
+</div>
+
+<!-- Quick access cards -->
+<div class="detect-cards">
+  <a href="{{ url_for('detect_csv') }}" class="detect-card">
+    <div class="dc-icon blue">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+    </div>
+    <div class="dc-content">
+      <h3>Clinical Data</h3>
+      <p>Upload CSV or fill symptoms form</p>
+    </div>
+    <div class="dc-arrow">→</div>
+  </a>
+  <a href="{{ url_for('detect_image') }}" class="detect-card">
+    <div class="dc-icon indigo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+    </div>
+    <div class="dc-content">
+      <h3>X-Ray Image</h3>
+      <p>Upload chest X-ray for analysis</p>
+    </div>
+    <div class="dc-arrow">→</div>
+  </a>
+</div>
+
+<!-- Recent history -->
+<div class="section-card" style="margin-top:24px">
+  <div class="section-card-header">
+    <h2>Recent Detections</h2>
+    <a href="{{ url_for('history') }}" class="link-muted">View all →</a>
+  </div>
+
+  {% if history %}
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Result</th>
+          <th>Confidence</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in history %}
+        <tr>
+          <td>
+            <span class="method-badge method-{{ record['method'] }}">
+              {% if record['method'] == 'xray_image' %}X-Ray Image
+              {% elif record['method'] == 'csv_upload' %}CSV Upload
+              {% else %}Form Input{% endif %}
+            </span>
+          </td>
+          <td>
+            <span class="result-pill {% if record['result'] == 'Pneumonia' %}pill-danger{% else %}pill-success{% endif %}">
+              {{ record['result'] }}
+            </span>
+          </td>
+          <td>
+            <div class="mini-bar">
+              <div class="mini-fill {% if record['result'] == 'Pneumonia' %}fill-danger{% else %}fill-success{% endif %}" style="width:{{ record['confidence'] }}%"></div>
+            </div>
+            <span class="conf-text">{{ record['confidence'] }}%</span>
+          </td>
+          <td class="date-cell">{{ record['created_at'][:16] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <p>No detections yet. Run your first analysis!</p>
+    <a href="{{ url_for('detect') }}" class="btn-primary">Start Detection</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if total > 0 %}
+<script>
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.color = "#64748b";
+
+// Donut
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Pneumonia', 'Normal'],
+    datasets: [{
+      data: [{{ pneumonia_count }}, {{ normal_count }}],
+      backgroundColor: ['rgba(239,68,68,.85)', 'rgba(34,197,94,.85)'],
+      borderWidth: 0, hoverOffset: 6, borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true, cutout: '68%',
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 11 } } }
+    }
+  }
+});
+
+// Confidence histogram buckets
+const confData = [{{ history | map(attribute='confidence') | list | join(',') }}];
+const buckets = [0,0,0,0,0]; // 0-20, 20-40, 40-60, 60-80, 80-100
+confData.forEach(v => { buckets[Math.min(Math.floor(v/20), 4)]++; });
+new Chart(document.getElementById('confChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0–20%','20–40%','40–60%','60–80%','80–100%'],
+    datasets: [{
+      data: buckets,
+      backgroundColor: ['rgba(239,68,68,.6)','rgba(249,115,22,.6)','rgba(251,191,36,.6)','rgba(34,197,94,.5)','rgba(34,197,94,.85)'],
+      borderRadius: 8, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+</script>
+{% endif %}
+
+{% endblock %}

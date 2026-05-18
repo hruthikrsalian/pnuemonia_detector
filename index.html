@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Detection History — PneumoDetect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Detection History</h1>
+    <p class="page-sub">All your previous pneumonia detection results.</p>
+  </div>
+  <a href="{{ url_for('detect') }}" class="btn-primary">New Detection</a>
+</div>
+
+<div class="section-card">
+  {% if records %}
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Method</th>
+          <th>Result</th>
+          <th>Confidence</th>
+          <th>Date & Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td class="row-num">{{ loop.index }}</td>
+          <td>
+            <span class="method-badge method-{{ record['method'] }}">
+              {% if record['method'] == 'xray_image' %}
+                🩻 X-Ray Image
+              {% elif record['method'] == 'csv_upload' %}
+                📁 CSV Upload
+              {% else %}
+                📝 Form Input
+              {% endif %}
+            </span>
+          </td>
+          <td>
+            <span class="result-pill {% if record['result'] == 'Pneumonia' %}pill-danger{% else %}pill-success{% endif %}">
+              {{ record['result'] }}
+            </span>
+          </td>
+          <td>
+            <div class="conf-cell">
+              <div class="mini-bar">
+                <div class="mini-fill {% if record['result'] == 'Pneumonia' %}fill-danger{% else %}fill-success{% endif %}" style="width:{{ record['confidence'] }}%"></div>
+              </div>
+              <span>{{ record['confidence'] }}%</span>
+            </div>
+          </td>
+          <td class="date-cell">{{ record['created_at'][:16].replace('T', ' ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.2">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+    </svg>
+    <p>No detection history yet.</p>
+    <a href="{{ url_for('detect') }}" class="btn-primary">Run First Detection</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

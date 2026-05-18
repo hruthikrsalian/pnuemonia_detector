@@ -1,0 +1,95 @@
+// PneumoDetect – Main JS
+
+// ── Tab switching ──
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    const el = document.getElementById(target);
+    if (el) el.classList.add('active');
+  });
+});
+
+// ── CSV file name display ──
+const csvFile = document.getElementById('csv-file');
+if (csvFile) {
+  csvFile.addEventListener('change', function () {
+    const display = document.getElementById('file-name');
+    if (display && this.files[0]) {
+      display.textContent = '📄 ' + this.files[0].name;
+    }
+  });
+}
+
+// ── Image preview ──
+const xrayFile = document.getElementById('xray-file');
+if (xrayFile) {
+  xrayFile.addEventListener('change', function () {
+    const preview = document.getElementById('image-preview');
+    const placeholder = document.getElementById('upload-placeholder');
+    if (this.files[0] && preview) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      };
+      reader.readAsDataURL(this.files[0]);
+    }
+  });
+}
+
+// ── Drag and drop ──
+document.querySelectorAll('.upload-zone').forEach(zone => {
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const input = zone.querySelector('input[type=file]');
+    if (input && e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      input.dispatchEvent(new Event('change'));
+    }
+  });
+});
+
+// ── Animate confidence bars on result page ──
+window.addEventListener('load', () => {
+  document.querySelectorAll('.metric-fill, .mini-fill').forEach(bar => {
+    const target = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = target; }, 100);
+  });
+});
+
+// ── Flash auto-dismiss ──
+document.querySelectorAll('.flash').forEach(flash => {
+  setTimeout(() => {
+    flash.style.opacity = '0';
+    flash.style.transform = 'translateX(100%)';
+    flash.style.transition = 'all .4s';
+    setTimeout(() => flash.remove(), 400);
+  }, 5000);
+});
+
+// ── Form loading state ──
+document.querySelectorAll('form').forEach(form => {
+  form.addEventListener('submit', function () {
+    const btn = this.querySelector('button[type=submit]');
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '.7';
+      const original = btn.innerHTML;
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin .8s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Analysing...`;
+      setTimeout(() => { btn.disabled = false; btn.style.opacity = '1'; btn.innerHTML = original; }, 15000);
+    }
+  });
+});
+
+// ── Spin keyframe ──
+const style = document.createElement('style');
+style.textContent = `@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`;
+document.head.appendChild(style);

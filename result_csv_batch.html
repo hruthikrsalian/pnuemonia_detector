@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Detection Result — PneumoDetect{% endblock %}
+{% block content %}
+
+<div class="result-page">
+  <div class="result-hero {% if result.prediction == 'Pneumonia' %}result-danger{% else %}result-success{% endif %}">
+    <div class="result-icon-wrap">
+      {% if result.prediction == 'Pneumonia' %}
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {% else %}
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      {% endif %}
+    </div>
+    <h1 class="result-label">{{ result.prediction }}</h1>
+    <p class="result-method">Analysis via {{ method }}</p>
+  </div>
+
+  <div class="result-body">
+    {% if result.image_url %}
+    <div class="section-card result-image-card">
+      <h2>Submitted X-Ray</h2>
+      <img src="{{ result.image_url }}" alt="X-Ray" class="result-image"/>
+    </div>
+    {% endif %}
+
+    <div class="result-metrics">
+      <div class="metric-card">
+        <div class="metric-label">Confidence</div>
+        <div class="metric-value">{{ result.confidence }}%</div>
+        <div class="metric-bar">
+          <div class="metric-fill {% if result.prediction == 'Pneumonia' %}fill-danger{% else %}fill-success{% endif %}" style="width:{{ result.confidence }}%"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Pneumonia Probability</div>
+        <div class="metric-value danger-text">{{ result.pneumonia_prob }}%</div>
+        <div class="metric-bar">
+          <div class="metric-fill fill-danger" style="width:{{ result.pneumonia_prob }}%"></div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Normal Probability</div>
+        <div class="metric-value success-text">{{ result.normal_prob }}%</div>
+        <div class="metric-bar">
+          <div class="metric-fill fill-success" style="width:{{ result.normal_prob }}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-disclaimer section-card">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p><strong>Medical Disclaimer:</strong> This AI result is for screening purposes only and does not replace professional medical diagnosis. Please consult a qualified physician.</p>
+    </div>
+
+    <div class="result-actions">
+      <a href="{{ url_for('detect') }}" class="btn-primary">Run Another Detection</a>
+      <a href="{{ url_for('dashboard') }}" class="btn-outline">Back to Dashboard</a>
+      <a href="{{ url_for('history') }}" class="btn-outline">View History</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

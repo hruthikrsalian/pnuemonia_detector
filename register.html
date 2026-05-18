@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — PneumoDetect{% endblock %}
+{% block content %}
+
+<div class="auth-split">
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <a href="{{ url_for('index') }}" class="auth-brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        PneumoDetect
+      </a>
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Sign in to access your detection dashboard</p>
+
+      <form method="POST" class="auth-form">
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" name="email" required placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Sign In</button>
+      </form>
+
+      <p class="auth-switch">Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-graphic">
+      <div class="pulse-ring"></div>
+      <div class="pulse-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <h3>AI-Powered Detection</h3>
+      <p>Accurate pneumonia analysis in seconds using advanced machine learning models.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

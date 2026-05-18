@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — PneumoDetect{% endblock %}
+{% block content %}
+
+<div class="auth-split">
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <a href="{{ url_for('index') }}" class="auth-brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        PneumoDetect
+      </a>
+      <h2>Create your account</h2>
+      <p class="auth-sub">Start detecting pneumonia with AI today</p>
+
+      <form method="POST" class="auth-form">
+        <div class="form-group">
+          <label>Full name</label>
+          <input type="text" name="name" required placeholder="Dr. Jane Smith"/>
+        </div>
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" name="email" required placeholder="you@hospital.com"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" id="password" required placeholder="Min 6 characters"/>
+        </div>
+        <div class="form-group">
+          <label>Confirm password</label>
+          <input type="password" name="confirm_password" required placeholder="Re-enter password"/>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Create Account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-graphic">
+      <div class="pulse-ring"></div>
+      <div class="pulse-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+      </div>
+      <h3>Join Thousands of Clinicians</h3>
+      <p>Trusted by healthcare professionals for fast, accurate pneumonia screening.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

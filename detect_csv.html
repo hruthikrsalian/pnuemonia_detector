@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}New Detection — PneumoDetect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>New Detection</h1>
+    <p class="page-sub">Choose how you'd like to analyse for pneumonia.</p>
+  </div>
+</div>
+
+<div class="method-chooser">
+
+  <!-- ── NEW: Unified Multimodal card ── -->
+  <a href="{{ url_for('detect_unified') }}" class="method-card" style="border:2px solid #6366f1;">
+    <div class="method-visual" style="background:linear-gradient(135deg,#6366f1,#3b82f6);">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+        <rect x="3" y="3" width="8" height="8" rx="1"/>
+        <rect x="13" y="3" width="8" height="8" rx="1"/>
+        <rect x="3" y="13" width="8" height="8" rx="1"/>
+        <path d="M13 17h8M17 13v8"/>
+      </svg>
+    </div>
+    <div class="method-info">
+      <h2>Unified Detection <span style="font-size:.7em;background:#6366f1;color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;">NEW</span></h2>
+      <p>One model, two modalities. Upload a CSV <em>or</em> a chest X-ray image in a single interface — powered by the new multimodal model.</p>
+      <ul class="method-list">
+        <li>✓ CSV upload or manual form</li>
+        <li>✓ Chest X-ray image detection</li>
+        <li>✓ Single unified model handles both</li>
+      </ul>
+      <span class="btn-primary" style="background:#6366f1;">Use Unified Detection →</span>
+    </div>
+  </a>
+
+  <a href="{{ url_for('detect_csv') }}" class="method-card">
+    <div class="method-visual blue-bg">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <line x1="12" y1="9" x2="8" y2="9"/>
+      </svg>
+    </div>
+    <div class="method-info">
+      <h2>Clinical Data</h2>
+      <p>Use patient symptom data — either upload a CSV file or manually fill in a symptom form with clinical measurements.</p>
+      <ul class="method-list">
+        <li>✓ Upload CSV with multiple patients</li>
+        <li>✓ Fill individual symptom form</li>
+        <li>✓ 98.6% accuracy</li>
+      </ul>
+      <span class="btn-primary">Use Clinical Data →</span>
+    </div>
+  </a>
+
+  <a href="{{ url_for('detect_image') }}" class="method-card">
+    <div class="method-visual indigo-bg">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+    </div>
+    <div class="method-info">
+      <h2>Chest X-Ray Image</h2>
+      <p>Upload a chest X-ray image and our computer vision model will analyse it for pneumonia patterns.</p>
+      <ul class="method-list">
+        <li>✓ Supports PNG, JPG, TIFF</li>
+        <li>✓ Trained on Kaggle chest X-ray dataset</li>
+        <li>✓ Instant visual analysis</li>
+      </ul>
+      <span class="btn-primary btn-indigo">Use X-Ray Image →</span>
+    </div>
+  </a>
+</div>
+
+{% endblock %}

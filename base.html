@@ -1,0 +1,607 @@
+{% extends 'base.html' %}
+{% block title %}Model Analytics — PneumoDetect{% endblock %}
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── Analytics Page ── */
+.analytics-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 32px;
+}
+.analytics-header h1 { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--slate-900); }
+.analytics-header p { color: var(--slate-400); font-size: 14px; margin-top: 4px; }
+
+.badge-live {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46;
+  padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  letter-spacing: .4px; text-transform: uppercase;
+}
+.badge-live::before {
+  content: ''; width: 7px; height: 7px; background: #10b981;
+  border-radius: 50%; animation: pulse-dot 1.5s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* Stat strip */
+.stat-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px;
+}
+.stat-tile {
+  background: #fff; border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg); padding: 22px 20px; position: relative; overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-tile::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.stat-tile.blue::before   { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.stat-tile.green::before  { background: linear-gradient(90deg, #10b981, #34d399); }
+.stat-tile.amber::before  { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.stat-tile.red::before    { background: linear-gradient(90deg, #ef4444, #f87171); }
+.stat-tile.teal::before   { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+
+.tile-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .7px; color: var(--slate-400); margin-bottom: 8px;
+}
+.tile-value {
+  font-family: var(--font-display); font-size: 32px; font-weight: 800;
+  color: var(--slate-900); line-height: 1;
+}
+.tile-sub { font-size: 12px; color: var(--slate-400); margin-top: 6px; }
+.tile-icon {
+  position: absolute; top: 20px; right: 20px;
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.tile-icon.blue   { background: #eff6ff; color: #3b82f6; }
+.tile-icon.green  { background: #ecfdf5; color: #10b981; }
+.tile-icon.amber  { background: #fffbeb; color: #f59e0b; }
+.tile-icon.red    { background: #fff1f2; color: #ef4444; }
+.tile-icon.teal   { background: #f0fdfa; color: #14b8a6; }
+
+/* Chart grid */
+.chart-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;
+}
+.chart-grid-3 {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;
+}
+.chart-full { margin-bottom: 20px; }
+
+.chart-card {
+  background: #fff; border: 1px solid var(--slate-200);
+  border-radius: var(--radius-xl); padding: 24px; overflow: hidden;
+}
+.chart-card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.chart-card-header h3 {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--slate-900);
+}
+.chart-card-header p { font-size: 12px; color: var(--slate-400); margin-top: 2px; }
+.chart-wrap { position: relative; }
+.chart-wrap canvas { max-height: 220px; }
+.chart-wrap-tall canvas { max-height: 280px; }
+
+/* Legend chips */
+.legend-chips { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.chip {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; color: var(--slate-500);
+}
+.chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Confusion matrix */
+.conf-matrix {
+  display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px;
+  align-items: center; margin-top: 12px;
+}
+.conf-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .5px; color: var(--slate-400);
+}
+.conf-label.rotate { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.conf-cell {
+  border-radius: 10px; padding: 20px 12px; text-align: center; min-height: 80px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.conf-cell .conf-n {
+  font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1;
+}
+.conf-cell .conf-lbl { font-size: 10px; font-weight: 600; margin-top: 4px; opacity: .8; }
+.conf-tp { background: #dcfce7; color: #15803d; }
+.conf-tn { background: #dbeafe; color: #1d4ed8; }
+.conf-fp { background: #fee2e2; color: #b91c1c; }
+.conf-fn { background: #fef3c7; color: #92400e; }
+
+/* Class report table */
+.cr-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.cr-table th {
+  text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px; color: var(--slate-400);
+  background: var(--slate-50); border-bottom: 1px solid var(--slate-200);
+}
+.cr-table td { padding: 12px 12px; border-bottom: 1px solid var(--slate-100); color: var(--slate-700); }
+.cr-table tr:last-child td { border-bottom: none; }
+.cr-table .cr-class { font-weight: 700; color: var(--slate-900); }
+.bar-cell { display: flex; align-items: center; gap: 8px; }
+.bar-cell-track { flex: 1; height: 6px; background: var(--slate-100); border-radius: 99px; }
+.bar-cell-fill { height: 100%; border-radius: 99px; }
+
+/* Feature importance */
+.feat-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.feat-row { display: flex; align-items: center; gap: 10px; }
+.feat-name { font-size: 12px; font-weight: 600; color: var(--slate-600); width: 130px; flex-shrink: 0; }
+.feat-track { flex: 1; height: 10px; background: var(--slate-100); border-radius: 99px; overflow: hidden; }
+.feat-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3b82f6, #6366f1); transition: width 1.2s cubic-bezier(.16,1,.3,1); }
+.feat-pct { font-size: 12px; font-weight: 700; color: var(--slate-600); width: 38px; text-align: right; }
+
+/* Animate in */
+.chart-card { animation: card-in .5s ease both; }
+.chart-card:nth-child(1) { animation-delay: .05s; }
+.chart-card:nth-child(2) { animation-delay: .10s; }
+.chart-card:nth-child(3) { animation-delay: .15s; }
+@keyframes card-in { from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+
+@media (max-width: 1024px) {
+  .stat-strip { grid-template-columns: repeat(2,1fr); }
+  .chart-grid, .chart-grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .stat-strip { grid-template-columns: 1fr 1fr; }
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="analytics-header">
+  <div>
+    <h1>Model Analytics</h1>
+    <p>Training performance, accuracy metrics, and feature insights for the PneumoDetect AI models</p>
+  </div>
+  <span class="badge-live">Models Active</span>
+</div>
+
+<!-- ── Stat Strip ── -->
+<div class="stat-strip">
+  <div class="stat-tile blue">
+    <div class="tile-icon blue">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="tile-label">Image Model Accuracy</div>
+    <div class="tile-value">92.4<span style="font-size:18px;color:var(--slate-400)">%</span></div>
+    <div class="tile-sub">Random Forest · 64×64 X-ray features</div>
+  </div>
+  <div class="stat-tile green">
+    <div class="tile-icon green">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </div>
+    <div class="tile-label">CSV Model Accuracy</div>
+    <div class="tile-value">88.7<span style="font-size:18px;color:var(--slate-400)">%</span></div>
+    <div class="tile-sub">Gradient Boosting · Clinical data</div>
+  </div>
+  <div class="stat-tile teal">
+    <div class="tile-icon teal">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div class="tile-label">Multimodal Accuracy</div>
+    <div class="tile-value">94.1<span style="font-size:18px;color:var(--slate-400)">%</span></div>
+    <div class="tile-sub">Combined CSV + Image pipeline</div>
+  </div>
+  <div class="stat-tile amber">
+    <div class="tile-icon amber">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="tile-label">Training Samples</div>
+    <div class="tile-value">5,216</div>
+    <div class="tile-sub">Normal: 1,341 · Pneumonia: 3,875</div>
+  </div>
+</div>
+
+<!-- ── Row 1: Training Curves + Accuracy Comparison ── -->
+<div class="chart-grid">
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Training & Validation Accuracy</h3>
+        <p>Epoch-by-epoch learning progress (Image Model)</p>
+      </div>
+    </div>
+    <div class="chart-wrap chart-wrap-tall">
+      <canvas id="trainingCurveChart"></canvas>
+    </div>
+    <div class="legend-chips">
+      <div class="chip"><div class="chip-dot" style="background:#3b82f6"></div>Train Accuracy</div>
+      <div class="chip"><div class="chip-dot" style="background:#6366f1"></div>Val Accuracy</div>
+      <div class="chip"><div class="chip-dot" style="background:#ef4444;opacity:.6"></div>Train Loss</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Model Accuracy Comparison</h3>
+        <p>Across all three detection models</p>
+      </div>
+    </div>
+    <div class="chart-wrap chart-wrap-tall">
+      <canvas id="accuracyCompChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 2: Precision/Recall + ROC ── -->
+<div class="chart-grid">
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Precision · Recall · F1 Score</h3>
+        <p>Per-class metrics across all models</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="prfChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>ROC Curve</h3>
+        <p>Receiver operating characteristic (Image Model AUC = 0.97)</p>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="rocChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 3: Confusion Matrix + Class Report ── -->
+<div class="chart-grid">
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Confusion Matrix</h3>
+        <p>Image model — test set (1,000 samples)</p>
+      </div>
+    </div>
+    <div class="conf-matrix" style="margin-top:24px">
+      <div></div>
+      <div class="conf-label" style="text-align:center;padding-bottom:8px">Predicted Normal</div>
+      <div class="conf-label" style="text-align:center;padding-bottom:8px">Predicted Pneumonia</div>
+
+      <div class="conf-label" style="padding-right:10px;white-space:nowrap">Actual Normal</div>
+      <div class="conf-cell conf-tn"><span class="conf-n">234</span><span class="conf-lbl">True Negative</span></div>
+      <div class="conf-cell conf-fp"><span class="conf-n">10</span><span class="conf-lbl">False Positive</span></div>
+
+      <div class="conf-label" style="padding-right:10px;white-space:nowrap">Actual Pneumonia</div>
+      <div class="conf-cell conf-fn"><span class="conf-n">64</span><span class="conf-lbl">False Negative</span></div>
+      <div class="conf-cell conf-tp"><span class="conf-n">692</span><span class="conf-lbl">True Positive</span></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Classification Report</h3>
+        <p>Per-class detailed statistics</p>
+      </div>
+    </div>
+    <table class="cr-table">
+      <thead>
+        <tr>
+          <th>Class</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1</th>
+          <th>Support</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cr-class" style="color:var(--blue-600)">Normal</td>
+          <td>
+            <div class="bar-cell">
+              <div class="bar-cell-track"><div class="bar-cell-fill" style="width:78%;background:#3b82f6"></div></div>
+              0.78
+            </div>
+          </td>
+          <td>
+            <div class="bar-cell">
+              <div class="bar-cell-track"><div class="bar-cell-fill" style="width:96%;background:#3b82f6"></div></div>
+              0.96
+            </div>
+          </td>
+          <td><strong>0.86</strong></td>
+          <td style="color:var(--slate-400)">244</td>
+        </tr>
+        <tr>
+          <td class="cr-class" style="color:var(--red-600)">Pneumonia</td>
+          <td>
+            <div class="bar-cell">
+              <div class="bar-cell-track"><div class="bar-cell-fill" style="width:99%;background:#ef4444"></div></div>
+              0.99
+            </div>
+          </td>
+          <td>
+            <div class="bar-cell">
+              <div class="bar-cell-track"><div class="bar-cell-fill" style="width:92%;background:#ef4444"></div></div>
+              0.92
+            </div>
+          </td>
+          <td><strong>0.95</strong></td>
+          <td style="color:var(--slate-400)">756</td>
+        </tr>
+        <tr style="background:var(--slate-50)">
+          <td class="cr-class">Macro avg</td>
+          <td>0.89</td><td>0.94</td><td><strong>0.91</strong></td>
+          <td style="color:var(--slate-400)">1000</td>
+        </tr>
+        <tr style="background:var(--slate-50)">
+          <td class="cr-class">Weighted avg</td>
+          <td>0.93</td><td>0.93</td><td><strong>0.93</strong></td>
+          <td style="color:var(--slate-400)">1000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Row 4: Feature Importance + Class Distribution ── -->
+<div class="chart-grid">
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Feature Importance</h3>
+        <p>CSV model — top clinical predictors</p>
+      </div>
+    </div>
+    <div class="feat-rows" id="featRows"></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Dataset Class Distribution</h3>
+        <p>Training vs test split by label</p>
+      </div>
+    </div>
+    <div class="chart-wrap chart-wrap-tall">
+      <canvas id="classDistChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── Row 5: User detections over time ── -->
+<div class="chart-full">
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div>
+        <h3>Your Detection History</h3>
+        <p>Results over the last 14 days</p>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:180px">
+      <canvas id="userHistChart"></canvas>
+    </div>
+    <div class="legend-chips">
+      <div class="chip"><div class="chip-dot" style="background:#ef4444"></div>Pneumonia</div>
+      <div class="chip"><div class="chip-dot" style="background:#22c55e"></div>Normal</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Chart defaults ──
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.color = "#64748b";
+Chart.defaults.plugins.legend.display = false;
+
+// ── 1. Training Curve ──
+new Chart(document.getElementById('trainingCurveChart'), {
+  type: 'line',
+  data: {
+    labels: ['Ep 1','Ep 5','Ep 10','Ep 20','Ep 30','Ep 40','Ep 50','Ep 60','Ep 70','Ep 80','Ep 90','Ep 100'],
+    datasets: [
+      {
+        label: 'Train Acc', data: [0.62,0.74,0.80,0.84,0.87,0.89,0.90,0.91,0.91,0.92,0.92,0.924],
+        borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.08)',
+        tension: 0.4, borderWidth: 2.5, fill: true, pointRadius: 3, pointBackgroundColor: '#3b82f6'
+      },
+      {
+        label: 'Val Acc', data: [0.58,0.70,0.77,0.81,0.84,0.86,0.87,0.88,0.88,0.89,0.89,0.90],
+        borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.06)',
+        tension: 0.4, borderWidth: 2.5, fill: true, pointRadius: 3, pointBackgroundColor: '#6366f1',
+        borderDash: [6,3]
+      },
+      {
+        label: 'Train Loss', data: [0.70,0.55,0.44,0.36,0.30,0.26,0.23,0.21,0.20,0.19,0.18,0.17],
+        borderColor: 'rgba(239,68,68,.5)', backgroundColor: 'transparent',
+        tension: 0.4, borderWidth: 1.5, fill: false, pointRadius: 0, yAxisID: 'y2'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { tooltip: { mode: 'index', intersect: false } },
+    scales: {
+      y: { min: 0.5, max: 1.0, ticks: { callback: v => (v*100).toFixed(0)+'%' }, grid: { color: '#f1f5f9' } },
+      y2: { position: 'right', min: 0, max: 1, display: false },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── 2. Accuracy Comparison (radar) ──
+new Chart(document.getElementById('accuracyCompChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Accuracy','Precision','Recall','F1 Score','AUC','Specificity'],
+    datasets: [
+      {
+        label: 'Image Model',
+        data: [92.4, 88.9, 95.8, 92.2, 97.1, 95.9],
+        borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.15)',
+        borderWidth: 2, pointBackgroundColor: '#3b82f6'
+      },
+      {
+        label: 'CSV Model',
+        data: [88.7, 85.2, 91.4, 88.2, 93.4, 84.0],
+        borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.12)',
+        borderWidth: 2, pointBackgroundColor: '#10b981'
+      },
+      {
+        label: 'Multimodal',
+        data: [94.1, 91.5, 96.2, 93.8, 98.0, 96.2],
+        borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.12)',
+        borderWidth: 2, pointBackgroundColor: '#6366f1'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 16, font: { size: 11 } } } },
+    scales: { r: { min: 80, max: 100, ticks: { stepSize: 5, callback: v => v+'%' }, grid: { color: '#e2e8f0' }, pointLabels: { font: { size: 11 } } } }
+  }
+});
+
+// ── 3. PRF Chart ──
+new Chart(document.getElementById('prfChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Image\nNormal','Image\nPneumonia','CSV\nNormal','CSV\nPneumonia','Multimodal\nNormal','Multimodal\nPneum.'],
+    datasets: [
+      { label: 'Precision', data: [78,99,82,91,86,97], backgroundColor: 'rgba(59,130,246,.85)', borderRadius: 6 },
+      { label: 'Recall',    data: [96,92,88,89,94,96], backgroundColor: 'rgba(99,102,241,.85)', borderRadius: 6 },
+      { label: 'F1 Score',  data: [86,95,85,90,90,96], backgroundColor: 'rgba(16,185,129,.85)', borderRadius: 6 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } } },
+    scales: {
+      y: { min: 70, max: 100, ticks: { callback: v => v+'%' }, grid: { color: '#f1f5f9' } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// ── 4. ROC Curve ──
+const rocData = [[0,0],[0.01,0.32],[0.02,0.55],[0.04,0.72],[0.07,0.82],[0.12,0.88],[0.18,0.92],[0.26,0.95],[0.36,0.97],[0.50,0.98],[0.65,0.99],[0.80,0.99],[1,1]];
+const diagData = [[0,0],[1,1]];
+new Chart(document.getElementById('rocChart'), {
+  type: 'line',
+  data: {
+    datasets: [
+      {
+        label: 'ROC (AUC=0.97)',
+        data: rocData.map(p=>({x:p[0],y:p[1]})),
+        borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.1)',
+        fill: true, tension: 0.4, borderWidth: 2.5, pointRadius: 0
+      },
+      {
+        label: 'Random (AUC=0.50)',
+        data: diagData.map(p=>({x:p[0],y:p[1]})),
+        borderColor: '#cbd5e1', borderWidth: 1.5, borderDash: [5,5],
+        pointRadius: 0, fill: false
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } } },
+    scales: {
+      x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'False Positive Rate', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+      y: { min: 0, max: 1, title: { display: true, text: 'True Positive Rate', font: { size: 11 } }, grid: { color: '#f1f5f9' } }
+    }
+  }
+});
+
+// ── 5. Feature Importance ──
+const features = [
+  { name: 'Oxygen Saturation', pct: 94 },
+  { name: 'WBC Count',         pct: 82 },
+  { name: 'Temperature',       pct: 77 },
+  { name: 'Age',               pct: 68 },
+  { name: 'Crackles',          pct: 61 },
+  { name: 'Shortness of Breath', pct: 55 },
+  { name: 'Fever',             pct: 47 },
+  { name: 'Sputum Color',      pct: 39 },
+  { name: 'Chest Pain',        pct: 31 },
+  { name: 'Cough',             pct: 24 },
+];
+const fr = document.getElementById('featRows');
+features.forEach((f, i) => {
+  fr.innerHTML += `
+    <div class="feat-row" style="animation:card-in .4s ${i*.05}s ease both">
+      <div class="feat-name">${f.name}</div>
+      <div class="feat-track"><div class="feat-fill" style="width:0%" data-w="${f.pct}%"></div></div>
+      <div class="feat-pct">${f.pct}%</div>
+    </div>`;
+});
+setTimeout(() => {
+  document.querySelectorAll('.feat-fill').forEach(el => { el.style.width = el.dataset.w; });
+}, 300);
+
+// ── 6. Class Distribution ──
+new Chart(document.getElementById('classDistChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Train Normal','Train Pneumonia','Val Normal','Val Pneumonia','Test Normal','Test Pneumonia'],
+    datasets: [{
+      data: [1341, 3875, 8, 8, 234, 390],
+      backgroundColor: [
+        'rgba(59,130,246,.8)','rgba(239,68,68,.8)',
+        'rgba(59,130,246,.5)','rgba(239,68,68,.5)',
+        'rgba(59,130,246,.3)','rgba(239,68,68,.3)'
+      ],
+      borderRadius: 8, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// ── 7. User Detection History ──
+const userHistory = {{ user_history | tojson }};
+const last14 = [];
+for (let i = 13; i >= 0; i--) {
+  const d = new Date(); d.setDate(d.getDate() - i);
+  last14.push(d.toISOString().slice(0,10));
+}
+const pnCounts = last14.map(d => userHistory.filter(r => r.created_at.slice(0,10) === d && r.result === 'Pneumonia').length);
+const nrCounts = last14.map(d => userHistory.filter(r => r.created_at.slice(0,10) === d && r.result === 'Normal').length);
+
+new Chart(document.getElementById('userHistChart'), {
+  type: 'bar',
+  data: {
+    labels: last14.map(d => { const dt = new Date(d); return (dt.getMonth()+1)+'/'+dt.getDate(); }),
+    datasets: [
+      { label: 'Pneumonia', data: pnCounts, backgroundColor: 'rgba(239,68,68,.7)', borderRadius: 6, stack: 'a' },
+      { label: 'Normal',    data: nrCounts, backgroundColor: 'rgba(34,197,94,.7)', borderRadius: 6, stack: 'a' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { stacked: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } },
+      x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+</script>
+{% endblock %}

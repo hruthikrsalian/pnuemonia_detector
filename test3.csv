@@ -1,0 +1,6 @@
+Gender,Age,Cough,Fever,Shortness_of_breath,Chest_pain,Fatigue,Confusion,Oxygen_saturation,Crackles,Xray,WBC_count,Sputum_color,Temperature
+F,28,Dry,None,None,None,Mild,No,99,No,Normal,7.2,Clear,37.0
+M,34,None,None,None,None,None,No,98,No,Normal,6.8,Clear,36.8
+F,41,Dry,Low,None,None,Mild,No,97,No,Normal,8.1,Clear,37.2
+M,22,None,None,None,None,None,No,99,No,Normal,7.5,Clear,36.6
+F,50,Dry,None,None,None,Mild,No,96,No,Normal,7.9,Clear,37.1
